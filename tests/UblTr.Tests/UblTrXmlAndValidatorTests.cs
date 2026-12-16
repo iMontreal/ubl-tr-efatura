@@ -1,3 +1,5 @@
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Xml.Linq;
 using UblTr.Cli;
 using UblTr.Engine.Calculation;
@@ -102,6 +104,34 @@ public class UblTrXmlAndValidatorTests
         finally
         {
             Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task StudioHost_ServesUiAndGeneratesTevkifatInvoiceViaHttp()
+    {
+        var app = UblStudioHost.BuildApp([], "http://127.0.0.1:0");
+        await app.StartAsync();
+        try
+        {
+            string baseUrl = app.Urls.Single();
+            using var http = new HttpClient { BaseAddress = new Uri(baseUrl) };
+
+            string indexHtml = await http.GetStringAsync("/");
+            Assert.Contains("UBL-TR 1.2 e-Fatura", indexHtml);
+
+            JsonElement preset = await http.GetFromJsonAsync<JsonElement>("/api/presets/tevkifat");
+            using HttpResponseMessage genResp = await http.PostAsJsonAsync("/api/generate", preset);
+            genResp.EnsureSuccessStatusCode();
+
+            JsonElement generated = await genResp.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.True(generated.GetProperty("Validation").GetProperty("IsValid").GetBoolean());
+            Assert.True(generated.GetProperty("Calculated").GetProperty("TotalWithheldVatAmount").GetDecimal() > 0m);
+        }
+        finally
+        {
+            await app.StopAsync();
+            await app.DisposeAsync();
         }
     }
 }

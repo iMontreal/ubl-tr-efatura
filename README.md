@@ -1,22 +1,23 @@
 # ubl-tr-efatura
 
-C# (.NET 10) ile yazılmış GİB UBL-TR 1.2 uyumlu e-Fatura XML üretim, doğrulama, KDV/tevkifat hesaplama ve HTML önizleme kütüphanesi. Harici XML şema kütüphanesi olmadan doğrudan `System.Xml.Linq` kullanır.
+C# (.NET 10) ile yazılmış GİB UBL-TR 1.2 uyumlu e-Fatura XML üretim, doğrulama, KDV/tevkifat hesaplama ve etkileşimli yerel web stüdyosu. Harici XML şema kütüphanesi olmadan doğrudan `System.Xml.Linq` kullanır.
 
 ## Projeler
 
 - `src/UblTr.Engine`: VKN/TCKN doğrulama, `decimal` kuruş hassasiyetli KDV ve tevkifat hesaplama, UBL-TR 1.2 XML yazıcı/okuyucu ve tutarlılık denetleyicisi.
-- `src/UblTr.Cli`: Örnek fatura XML üretme, mevcut XML doğrulama ve tarayıcıda açılabilir HTML fatura görüntüsü üretme komutu.
-- `tests/UblTr.Tests`: VKN/TCKN algoritma testleri, karma KDV + belge altı iskonto testleri, tevkifat ve XML gidiş-dönüş doğrulama testleri.
-
-## Neler var?
-
-- 10 haneli VKN ve 11 haneli TCKN kontrol basamağı sağlamaları.
-- Kalem iskontosu ve belge geneli iskontosunu kuruş artığı kalmayacak şekilde satırlara yayan matrah hesabı.
-- Karma KDV oranları (`0`, `1`, `10`, `20`), `ISTISNA` muafiyet kodu kontrolü ve `TEVKIFAT` kesinti hesabı.
-- Tutarlılık kontrolleri: `LineExtensionAmount`, `TaxExclusiveAmount`, `TaxInclusiveAmount`, `WithholdingTaxTotal` ve `PayableAmount` eşitlikleri.
-- Not: Resmi GİB XSLT/Schematron paketlerini gömülü olarak içermez; yapısal UBL-TR 1.2 elemanları ve mali alan kurallarını kontrol eder.
+- `src/UblTr.Studio`: Tarayıcıda açılan etkileşimli e-Fatura stüdyosu (`http://127.0.0.1:5142`). Hazır senaryolar, anlık VKN/TCKN kontrolü, canlı HTML fatura önizlemesi, `.xml` indirme ve XML doğrulayıcı içerir.
+- `src/UblTr.Cli`: Komut satırından örnek fatura XML üretme, doğrulama ve HTML önizleme aracı.
+- `tests/UblTr.Tests`: VKN/TCKN algoritma testleri, karma KDV + belge altı iskonto testleri, tevkifat, XML gidiş-dönüş ve web stüdyo HTTP testleri.
 
 ## Çalıştırma ve testler
+
+Tarayıcıda etkileşimli stüdyoyu açmak için `Start-Studio.bat` dosyasını veya şu komutu çalıştırın:
+
+```powershell
+dotnet run --project src/UblTr.Studio/UblTr.Studio.csproj -c Release
+```
+
+Tüm testleri çalıştırmak için:
 
 ```powershell
 dotnet test UblTrEInvoice.sln -c Release

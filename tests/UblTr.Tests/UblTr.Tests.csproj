@@ -20,5 +20,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\UblTr.Engine\UblTr.Engine.csproj" />
     <ProjectReference Include="..\..\src\UblTr.Cli\UblTr.Cli.csproj" />
+    <ProjectReference Include="..\..\src\UblTr.Studio\UblTr.Studio.csproj" />
   </ItemGroup>
 </Project>
